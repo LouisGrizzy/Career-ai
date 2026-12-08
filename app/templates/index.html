@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="position-relative d-flex align-items-center justify-content-center w-100 m-0 p-0" style="min-height: 100vh; background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat; padding-top: 80px;">
+    
+    <div class="container text-center text-white z-2">
+        <!-- မြန်မာစာအတွက် Font Size နှင့် Line Height အထူးချိန်ညှိထားခြင်း -->
+        <h1 class="fw-bold mb-3 {% if current_lang == 'my' %}display-5{% else %}display-3{% endif %}" {% if current_lang == 'my' %}style="line-height: 1.6;"{% endif %}>
+            {% if current_lang == 'my' %}သင့်အတွက် အကောင်းဆုံး သက်မွေးဝမ်းကျောင်းကို ရှာဖွေလိုက်ပါ။{% else %}Discover your perfect career path.{% endif %}
+        </h1>
+        
+        <p class="mb-4 {% if current_lang == 'my' %}fs-5{% else %}lead{% endif %}" {% if current_lang == 'my' %}style="line-height: 1.8;"{% endif %}>
+            {% if current_lang == 'my' %}AI ၏ အကြံပြုချက်များဖြင့် အကောင်းဆုံး လမ်းကြောင်းကို ရွေးချယ်ပါ။{% else %}Choose the best career path with AI recommendations.{% endif %}
+        </p>
+        
+        <!-- Mock Interview Button -->
+        <div class="mb-4">
+            <a href="{{ url_for('assessment.start_interview') }}" class="btn btn-outline-info btn-lg px-4 py-2 shadow-sm {% if current_lang == 'my' %}fs-6{% endif %}">
+                <i class="fa-solid fa-comments me-2"></i> 
+                {% if current_lang == 'my' %}အစမ်း အင်တာဗျူး{% else %}Mock Interview{% endif %}
+            </a>
+        </div>
+
+        <div>
+            <!-- Assessment ဖြေရန် ခလုတ် -->
+            <a href="{{ url_for('assessment.take_assessment') }}" class="btn btn-primary btn-lg me-3 mb-2 {% if current_lang == 'my' %}fs-6{% endif %}">
+                {% if current_lang == 'my' %}စစ်ဆေးမှု စတင်ရန်{% else %}Start Assessment{% endif %} <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+            
+            <!-- History ကြည့်ရန် ခလုတ် (Link အမှန်ချိတ်ဆက်ထားပါသည်) -->
+            <a href="{{ url_for('main.history') }}" class="btn btn-outline-light btn-lg mb-2 {% if current_lang == 'my' %}fs-6{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left me-2"></i>
+                {% if current_lang == 'my' %}စစ်ဆေးမှု မှတ်တမ်း{% else %}Assessment History{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

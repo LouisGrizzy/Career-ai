@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Container အပြည့်ယူရန် -->
+<div class="container-fluid m-0 p-0">
+    <div class="row g-0 min-vh-100">
+        
+        <!-- ဘယ်ဘက်ခြမ်း: Background Image နှင့် Glass Card -->
+        <div class="col-lg-6 d-none d-lg-block position-relative" style="background: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
+            
+            <!-- ပုံပေါ်မှ အရောင်အုပ်ထားခြင်း (နောက်ခံပုံ ပိုလင်းစေရန် opacity ကို 0.25 သို့ လျှော့ချထားသည်) -->
+            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(15, 23, 42, 0.25);"></div>
+            
+            <!-- ဘယ်ဘက်ခြမ်း စာသား (Glass Effect ပိုကြည်လင်စေရန် background ကို rgba(0, 0, 0, 0.2) ဖြင့် ပြောင်းထားပါသည်) -->
+            <div class="position-absolute top-50 start-50 translate-middle w-75 text-center text-white z-2">
+                <div class="p-5 rounded-4 shadow-lg" style="background: rgba(0, 0, 0, 0); backdrop-filter: blur(0.1px); -webkit-backdrop-filter: blur(0.1px);">
+                    <i class="fa-solid fa-right-to-bracket fa-3x text-info mb-4"></i>
+                    <h2 class="fw-bold mb-3 display-6" {% if current_lang == 'my' %}style="line-height: 1.6;"{% endif %}>
+                        {% if current_lang == 'my' %}ပြန်လည်ကြိုဆိုပါတယ်{% else %}Welcome Back{% endif %}
+                    </h2>
+                    <p class="lead mb-0" {% if current_lang == 'my' %}style="line-height: 1.8;"{% endif %}>
+                        {% if current_lang == 'my' %}သင့်ရဲ့ အကောင့်ထဲသို့ ဝင်ရောက်ပြီး အသက်မွေးဝမ်းကျောင်း လမ်းကြောင်းများကို ဆက်လက်ရှာဖွေလိုက်ပါ။{% else %}Log in to your account to continue exploring your career path with AI insights.{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ညာဘက်ခြမ်း: Login Form -->
+        <div class="col-lg-6 d-flex align-items-center justify-content-center" style="background-color: #0f172a; padding-top: 80px; padding-bottom: 40px;">
+            <div class="w-100 p-4 p-md-5" style="max-width: 520px;">
+                
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-white mb-2">
+                        {% if current_lang == 'my' %}လော့ဂ်အင် ဝင်ရန်{% else %}Welcome Back{% endif %}
+                    </h2>
+                    <p class="text-muted">
+                        {% if current_lang == 'my' %}သင့်အကောင့်အချက်အလက်များကို ဖြည့်သွင်းပါ။{% else %}Please enter your details to sign in.{% endif %}
+                    </p>
+                </div>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Form အစ -->
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    
+                    <div class="mb-4">
+                        <label for="email" class="form-label text-light small fw-bold tracking-wide">
+                            {% if current_lang == 'my' %}အီးမေးလ် လိပ်စာ{% else %}Email Address{% endif %}
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="email" class="form-control form-control-lg bg-dark text-white border-secondary" id="email" name="email" required placeholder="name@example.com">
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="password" class="form-label text-light small fw-bold tracking-wide">
+                            {% if current_lang == 'my' %}စကားဝှက်{% else %}Password{% endif %}
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" class="form-control form-control-lg bg-dark text-white border-secondary" id="password" name="password" required placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm rounded-3 py-3">
+                        {% if current_lang == 'my' %}လော့ဂ်အင် ဝင်မည်{% else %}Log In{% endif %} <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted">
+                        {% if current_lang == 'my' %}အကောင့် မရှိသေးဘူးလား?{% else %}Don't have an account?{% endif %} 
+                        <a href="{{ url_for('auth.register') }}" class="text-info text-decoration-none fw-bold ms-1">
+                            {% if current_lang == 'my' %}အကောင့်ဖွင့်မည်{% else %}Register Now{% endif %}
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

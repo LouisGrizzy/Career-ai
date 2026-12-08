@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row text-center mb-5">
+        <div class="col-lg-8 mx-auto">
+            {% if current_lang == 'my' %}
+                <h1 class="display-4 fw-bold text-light">သင်၏ ဆန်းစစ်မှု မှတ်တမ်းများ</h1>
+                <p class="lead text-muted">ယခင်ဖြေဆိုခဲ့သော အသက်မွေးဝမ်းကျောင်း ဆန်းစစ်မှုများနှင့် AI ၏ အကြံပြုချက်များကို ပြန်လည်ကြည့်ရှုနိုင်ပါသည်။</p>
+            {% else %}
+                <h1 class="display-4 fw-bold text-light">Your Assessment History</h1>
+                <p class="lead text-muted">Review your past career assessments and AI recommendations.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {% if histories %}
+                {% for item in histories %}
+                <div class="card bg-dark text-light shadow-sm p-4 border-secondary mb-3">
+                    
+                    <h5 class="text-primary">
+                        {% if current_lang == 'my' %}အသက်မွေးဝမ်းကျောင်း ဆန်းစစ်မှု မှတ်တမ်း{% else %}Career Assessment Record{% endif %}
+                    </h5>
+                    
+                    <p class="text-muted mb-3">
+                        {% if current_lang == 'my' %}ဖြေဆိုခဲ့သော အချိန်: {% else %}Completed on: {% endif %}
+                        <!-- ဤနေရာတွင် local_time ဟု ပြင်ဆင်ထားပါသည် -->
+                        {{ item.local_time.strftime('%Y-%m-%d %I:%M %p') }}
+                    </p>
+                    
+                    <!-- View Report နှင့် Delete ခလုတ်များ (ဘာသာစကား နှစ်ခုလုံးအတွက်) -->
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('assessment.view_history_detail', history_id=item.id) }}" class="btn btn-sm btn-outline-primary" style="width: 150px;">
+                            {% if current_lang == 'my' %}ရလဒ် ကြည့်မည်{% else %}View Report{% endif %}
+                        </a>
+                        <form action="{{ url_for('assessment.delete_assessment_history', history_id=item.id) }}" method="POST" onsubmit="return confirm('{% if current_lang == 'my' %}ဒီမှတ်တမ်းကို ဖျက်မှာ သေချာပြီလား?{% else %}Are you sure you want to delete this record?{% endif %}');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fa-solid fa-trash"></i> {% if current_lang == 'my' %}ဖျက်မည်{% else %}Delete{% endif %}
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center text-muted">
+                    {% if current_lang == 'my' %}
+                        <p>ဆန်းစစ်မှု မှတ်တမ်း မရှိသေးပါ။</p>
+                        <a href="{{ url_for('assessment.take_assessment') }}" class="btn btn-primary mt-2">ဆန်းစစ်မှု စတင်မည်</a>
+                    {% else %}
+                        <p>No assessment history found.</p>
+                        <a href="{{ url_for('assessment.take_assessment') }}" class="btn btn-primary mt-2">Start Assessment</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

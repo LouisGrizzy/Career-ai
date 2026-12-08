@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-page bg-profile position-relative" style="min-height: 100vh; background: url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed no-repeat; padding-top: 100px;">
+    <div class="container-fluid py-4 px-4 px-lg-5">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm text-center fw-bold" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="glass-card shadow-lg rounded-4 p-4" style="background-color: rgba(var(--bs-body-bg-rgb), 0.20) !important; backdrop-filter: blur(4px); border: 1px solid rgba(128, 128, 128, 0.2);">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fa-solid fa-user-circle fa-3x text-primary me-3"></i>
+                        <div>
+                            <h2 class="fw-bold mb-0">{{ current_user.name }}</h2>
+                            <p class="text-muted mb-0">{{ t.profile.subtitle }}</p>
+                        </div>
+                    </div>
+                    <hr class="mb-4 text-muted">
+                    
+                    <form method="POST" action="{{ url_for('dashboard.profile') }}" id="profile-form">
+                        
+                        <!-- Personal Info -->
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-address-card me-2"></i>Personal Info</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3 mb-md-0">
+                                <label class="form-label fw-bold">{{ t.profile.dob }} <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="dob" id="dob-input" value="{{ profile.dob if profile else '' }}" required>
+                            </div>
+                            <div class="col-md-2 mb-3 mb-md-0">
+                                <label class="form-label fw-bold">{{ t.profile.age }}</label>
+                                <input type="number" name="age" class="form-control" id="age-input" value="" readonly required>
+                            </div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label fw-bold">{{ t.profile.region }} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="region" placeholder="Country" value="{{ profile.region if profile else '' }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">{{ t.profile.city }} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="city" placeholder="City / Town" value="{{ profile.city if profile else '' }}" required>
+                            </div>
+                        </div>
+
+                        <!-- Career Goals -->
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-bullseye me-2"></i>Career Goals</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-5 mb-3 mb-md-0">
+                                <label class="form-label fw-bold">{{ t.profile.target_field }} <span class="text-danger">*</span></label>
+                                <select class="form-select" name="target_field" id="target-field-select" required>
+                                    <option value="" disabled selected>-- Select Field --</option>
+                                    <option value="Software Engineering" {% if profile and profile.target_field == 'Software Engineering' %}selected{% endif %}>Software Engineering & IT</option>
+                                    <option value="Data & AI" {% if profile and profile.target_field == 'Data & AI' %}selected{% endif %}>Data Science & AI</option>
+                                    <option value="Design & Art" {% if profile and profile.target_field == 'Design & Art' %}selected{% endif %}>Design & Art</option>
+                                    <option value="Business & Marketing" {% if profile and profile.target_field == 'Business & Marketing' %}selected{% endif %}>Business & Marketing</option>
+                                    <option value="Finance" {% if profile and profile.target_field == 'Finance' %}selected{% endif %}>Finance & Accounting</option>
+                                    <option value="Other" {% if profile and profile.target_field not in ['Software Engineering', 'Data & AI', 'Design & Art', 'Business & Marketing', 'Finance', None, ''] %}selected{% endif %}>Other (Custom)</option>
+                                </select>
+                                <input type="text" class="form-control mt-2 {% if profile and profile.target_field in ['Software Engineering', 'Data & AI', 'Design & Art', 'Business & Marketing', 'Finance', None, ''] %}d-none{% endif %}" name="target_field_other" id="target-field-other" placeholder="{{ t.profile.target_field_other }}" value="{{ profile.target_field if profile and profile.target_field not in ['Software Engineering', 'Data & AI', 'Design & Art', 'Business & Marketing', 'Finance'] else '' }}">
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold">{{ t.profile.expected_salary }} <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <select class="form-select" name="salary_currency" style="max-width: 90px;" required>
+                                        <option value="MMK" {% if profile and profile.salary_currency == 'MMK' %}selected{% endif %}>MMK</option>
+                                        <option value="USD" {% if profile and profile.salary_currency == 'USD' %}selected{% endif %}>USD</option>
+                                    </select>
+                                    <input type="number" class="form-control" name="expected_salary" value="{{ profile.expected_salary if profile else '' }}" min="1" step="1" required>
+                                    <select class="form-select" name="salary_duration" style="max-width: 120px;" required>
+                                        <option value="Month" {% if profile and profile.salary_duration == 'Month' %}selected{% endif %}>{{ t.profile.per_month }}</option>
+                                        <option value="Year" {% if profile and profile.salary_duration == 'Year' %}selected{% endif %}>{{ t.profile.per_year }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Education -->
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-graduation-cap me-2"></i>Education</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">{{ t.profile.education_level }} <span class="text-danger">*</span></label>
+                                <select class="form-select" name="education_level" required>
+                                    <option value="High School" {% if profile and profile.education_level == 'High School' %}selected{% endif %}>High School</option>
+                                    <option value="Bachelor" {% if profile and profile.education_level == 'Bachelor' %}selected{% endif %}>Bachelor's degree</option>
+                                    <option value="Master" {% if profile and profile.education_level == 'Master' %}selected{% endif %}>Master's degree</option>
+                                    <option value="Doctoral" {% if profile and profile.education_level == 'Doctoral' %}selected{% endif %}>Doctoral degree</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label fw-bold">{{ t.profile.major }} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="major" value="{{ profile.major if profile else '' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">{{ t.profile.university }} <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="university" value="{{ profile.university if profile else '' }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Work Experience Toggle -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-primary h5"><i class="fa-solid fa-briefcase me-2"></i>{{ t.profile.has_exp }} <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-4 mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="has_exp" id="exp_yes" value="yes" {% if profile and profile.has_work_experience %}checked{% endif %} required>
+                                    <label class="form-check-label fs-6" for="exp_yes">{{ t.profile.yes }}</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="has_exp" id="exp_no" value="no" {% if profile and profile.has_work_experience == False %}checked{% endif %} required>
+                                    <label class="form-check-label fs-6" for="exp_no">{{ t.profile.no }}</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Work Experience Details -->
+                        <div id="work-exp-section" class="{% if not profile or not profile.has_work_experience %}d-none{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">{{ t.profile.work_experience }}</h6>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="add-exp-btn">{{ t.profile.add_experience }}</button>
+                            </div>
+                            <div id="experience-container" class="mb-4">
+                                {% if profile and profile.work_experience %}
+                                    {% for exp in profile.work_experience %}
+                                    <div class="experience-block border rounded p-3 mb-3 position-relative">
+                                        <button type="button" class="btn-close remove-exp-btn position-absolute top-0 end-0 m-2" aria-label="Close"></button>
+                                        <div class="row">
+                                            <div class="col-md-4"><label class="form-label small text-muted">{{ t.profile.job_title }}</label><input type="text" class="form-control form-control-sm" name="exp_title[]" value="{{ exp.title }}"></div>
+                                            <div class="col-md-4"><label class="form-label small text-muted">{{ t.profile.company }}</label><input type="text" class="form-control form-control-sm" name="exp_company[]" value="{{ exp.company }}"></div>
+                                            <div class="col-md-4"><label class="form-label small text-muted">{{ t.profile.duration }}</label><input type="text" class="form-control form-control-sm" name="exp_duration[]" value="{{ exp.duration }}"></div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Interactive Tag Inputs -->
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-star me-2"></i>Skills & Interests</h5>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ t.profile.skills }} <span class="text-danger">*</span></label>
+                            <div class="tag-input-wrapper form-control h-auto" id="skills-wrapper">
+                                <input type="text" class="tag-input border-0" placeholder="{{ t.profile.tag_hint }}" id="skills-input">
+                            </div>
+                            <input type="hidden" name="skills_hidden" id="skills-hidden" value="{{ ', '.join(profile.skills) if profile and profile.skills else '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ t.profile.interests }} <span class="text-danger">*</span></label>
+                            <div class="tag-input-wrapper form-control h-auto" id="interests-wrapper">
+                                <input type="text" class="tag-input border-0" placeholder="{{ t.profile.tag_hint }}" id="interests-input">
+                            </div>
+                            <input type="hidden" name="interests_hidden" id="interests-hidden" value="{{ ', '.join(profile.interests) if profile and profile.interests else '' }}">
+                        </div>
+
+                        <!-- Work Preferences -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ t.profile.work_preferences }} <span class="text-danger">*</span></label>
+                            <div class="tag-input-wrapper form-control h-auto" id="preferences-wrapper">
+                                <input type="text" class="tag-input border-0" placeholder="{{ t.profile.tag_hint }}" id="preferences-input">
+                            </div>
+                            <input type="hidden" name="work_preferences_hidden" id="preferences-hidden" value="{{ ', '.join(profile.work_preferences) if profile and profile.work_preferences else '' }}">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary-custom w-100 btn-lg">{{ t.profile.btn_save }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const trans = {
+        job_title: "{{ t.profile.job_title }}",
+        company: "{{ t.profile.company }}",
+        duration: "{{ t.profile.duration }}"
+    };
+
+    const dobInput = document.getElementById('dob-input');
+    const ageInput = document.getElementById('age-input');
+
+    function updateAge() {
+        if (dobInput.value) {
+            const dob = new Date(dobInput.value);
+            if(!isNaN(dob.getTime())) {
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const m = today.getMonth() - dob.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                ageInput.value = age;
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateAge);
+    dobInput.addEventListener('change', updateAge);
+
+    const profileForm = document.getElementById('profile-form');
+
+    // Tags များကို မဖြစ်မနေ ဖြည့်ရန် စစ်ဆေးခြင်း
+    profileForm.addEventListener('submit', function(e) {
+        const skills = document.getElementById('skills-hidden').value.trim();
+        const interests = document.getElementById('interests-hidden').value.trim();
+        const preferences = document.getElementById('preferences-hidden').value.trim(); 
+        
+        if (!skills || !interests || !preferences) {
+            e.preventDefault();
+            alert("{% if current_lang == 'en' %}Please enter at least one skill, interest, and work preference.{% else %}ကျေးဇူးပြု၍ ကျွမ်းကျင်မှု၊ စိတ်ဝင်စားမှုနှင့် လုပ်ငန်းခွင်ဆိုင်ရာ နှစ်သက်မှုများကို အနည်းဆုံး တစ်ခုစီ ထည့်သွင်းပါ။{% endif %}");
+        }
+    });
+
+    // ✨ အရေးကြီးဆုံး အပိုင်း (HTML5 Validation ကို ဖမ်းမည့်စနစ်) ✨
+    profileForm.addEventListener('invalid', function(e) {
+        e.preventDefault(); // Browser ၏ မူလ Error အသံတိတ်သွားခြင်းကို တားဆီးမည်
+        const fieldName = e.target.getAttribute('name') || e.target.id;
+        
+        // ဘယ်အကွက် လွတ်နေလဲဆိုတာကို Alert ဖြင့် အတိအကျ ပြပေးမည်
+        alert("⚠️ ဖြည့်ရန်ကျန်နေသေးသော (သို့) မှားယွင်းနေသော အကွက် - [ " + fieldName + " ]\n\nကျေးဇူးပြု၍ ထိုအကွက်ကို သေချာစစ်ဆေးပြီး ပြန်လည်ဖြည့်သွင်းပေးပါ။");
+        
+        // မှားနေသော/လွတ်နေသော အကွက်ဆီသို့ အလိုအလျောက် မျက်နှာပြင်ကို ဆွဲတင်ပေးမည်
+        e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => e.target.focus(), 500);
+    }, true);
+</script>
+<script src="{{ url_for('static', filename='js/profile.js') }}?v=8"></script>
+{% endblock %}

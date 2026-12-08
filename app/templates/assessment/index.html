@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid m-0 p-0" style="min-height: 100vh; background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3') center/cover fixed;">
+    <div class="container pt-5 pb-5 mt-5">
+        <h2 class="text-center mb-4 text-white fw-bold"><i class="fa-solid fa-clipboard-list text-primary me-2"></i>{% if current_lang == 'my' %}အသက်မွေးဝမ်းကျောင်း အကဲဖြတ်စစ်ဆေးမှု{% else %}Career Assessment{% endif %}</h2>
+        
+        <!-- Loading Indicator -->
+        <div id="loading-section" class="text-center py-5 rounded-4 shadow" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);">
+            <i class="fa-solid fa-robot fa-spin fa-3x mb-3 text-info"></i>
+            <h4 class="text-white">
+                {% if current_lang == 'my' %}AI အကဲဖြတ် မေးခွန်းများ ထုတ်ယူနေပါသည်...{% else %}Generating AI Assessment Questions...{% endif %}
+            </h4>
+            <p class="text-muted">
+                {% if current_lang == 'my' %}သင်၏ ကိုယ်ရေးရာဇဝင်နှင့် ကိုက်ညီသော မေးခွန်းများကို ပြင်ဆင်နေပါသည်။ ခေတ္တစောင့်ဆိုင်းပေးပါ။{% else %}Preparing questions tailored to your profile. Please wait.{% endif %}
+            </p>
+        </div>
+
+        <!-- The Assessment Form -->
+        <form id="assessment-form" class="d-none">
+            <div class="alert alert-info mb-4 shadow-sm" style="background: rgba(13, 110, 253, 0.2); border: 1px solid rgba(13, 110, 253, 0.5); color: #e0f2fe;">
+                <i class="fa-solid fa-circle-info me-2"></i>
+                {% if current_lang == 'my' %}
+                    အောက်ပါ အခြေအနေအပေါ် မူတည်၍ မေးမြန်းထားသော မေးခွန်းများကို ဖြေဆိုပေးပါ။
+                {% else %}
+                    Please answer the following situational questions based on the scenarios provided.
+                {% endif %}
+            </div>
+
+            <div id="questions-container">
+                <!-- AI Generated Questions will appear here -->
+            </div>
+
+            <!-- Submit Button (Find My Career) -->
+            <div class="text-center mt-5">
+                <button type="button" class="btn btn-primary btn-lg px-5 shadow rounded-pill" id="btn-submit">
+                    {% if current_lang == 'my' %}ကျွန်ုပ်၏ သက်မွေးဝမ်းကျောင်းကို ရှာမည်{% else %}Find My Career{% endif %} <i class="fa-solid fa-paper-plane ms-2"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const currentLang = "{{ session.get('lang', 'en') }}";
+    const loadingSection = document.getElementById('loading-section');
+    const form = document.getElementById('assessment-form');
+    const questionsContainer = document.getElementById('questions-container');
+    const btnSubmit = document.getElementById('btn-submit');
+
+    fetch("{{ url_for('assessment.generate_dynamic_questions') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}) 
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success' && data.questions) {
+            loadingSection.classList.add('d-none'); 
+            form.classList.remove('d-none'); 
+            
+            data.questions.forEach((q, index) => {
+                let optionsHtml = '';
+                q.options.forEach((opt, optIndex) => {
+                    optionsHtml += `
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="selection_${index}" id="q${index}_opt${optIndex}" value="${opt}">
+                            <label class="form-check-label text-light fs-6" for="q${index}_opt${optIndex}">
+                                ${opt}
+                            </label>
+                        </div>
+                    `;
+                });
+
+                const otherLabel = currentLang === 'my' ? 'အခြား (သင်၏ကိုယ်ပိုင်အဖြေကို ရိုက်ထည့်ပါ)' : 'Other (Type your own answer)';
+                const otherPlaceholder = currentLang === 'my' ? 'သင်၏ အဖြေကို ဤနေရာတွင် ရိုက်ထည့်ပါ...' : 'Type your answer here...';
+
+                optionsHtml += `
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="selection_${index}" id="q${index}_other" value="Other">
+                        <label class="form-check-label text-info" for="q${index}_other">
+                            ${otherLabel}
+                        </label>
+                    </div>
+                    <input type="text" class="form-control bg-dark text-white mt-2 d-none" style="border: 1px solid rgba(255,255,255,0.2);" id="q${index}-other-text" name="custom_${index}" placeholder="${otherPlaceholder}">
+                `;
+
+                const questionCard = `
+                    <div class="card mb-4 shadow" style="background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;">
+                        <div class="card-body p-4">
+                            <h5 class="card-title text-white mb-4 lh-base" style="font-weight: 600;">
+                                <span class="text-primary me-2">${index + 1}.</span> ${q.question}
+                            </h5>
+                            <input type="hidden" name="question_${index}" value="${q.question}">
+                            <div class="ms-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                questionsContainer.insertAdjacentHTML('beforeend', questionCard);
+            });
+
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            allRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const qIndex = e.target.name.split('_')[1];
+                    const otherInputBox = document.getElementById(`q${qIndex}-other-text`);
+                    
+                    if (e.target.value === 'Other') {
+                        otherInputBox.classList.remove('d-none');
+                        otherInputBox.required = true;
+                        otherInputBox.focus();
+                    } else {
+                        otherInputBox.classList.add('d-none');
+                        otherInputBox.required = false;
+                    }
+                });
+            });
+
+        } else {
+            const errorMsg = currentLang === 'my' ? 'မေးခွန်းများ ထုတ်ယူ၍ မရပါ။' : 'Failed to fetch questions.';
+            const retryBtn = currentLang === 'my' ? 'ပြန်လည်စမ်းသပ်မည်' : 'Try Again';
+            loadingSection.innerHTML = `<h5 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> ${data.message || errorMsg}</h5><button class="btn btn-outline-light mt-3" onclick="location.reload()">${retryBtn}</button>`;
+        }
+    })
+    .catch(error => {
+        const serverErrorMsg = currentLang === 'my' ? 'AI Server နှင့် ချိတ်ဆက်၍ မရပါ။' : 'Unable to connect to AI Server.';
+        const retryBtn = currentLang === 'my' ? 'ပြန်လည်စမ်းသပ်မည်' : 'Try Again';
+        loadingSection.innerHTML = `<h5 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> ${serverErrorMsg}</h5><button class="btn btn-outline-light mt-3" onclick="location.reload()">${retryBtn}</button>`;
+    });
+
+    btnSubmit.addEventListener('click', () => {
+        const formData = new FormData(form);
+        let answers = Object.fromEntries(formData.entries());
+        
+        const totalQuestions = document.querySelectorAll('.card').length;
+        for (let i = 0; i < totalQuestions; i++) {
+            if (!answers[`selection_${i}`]) {
+                const alertMsg = currentLang === 'my' ? 'ကျေးဇူးပြု၍ မေးခွန်းအားလုံးကို ဖြေဆိုပေးပါ။' : 'Please answer all questions.';
+                alert(alertMsg);
+                return;
+            }
+        }
+
+        for (let key in answers) {
+            if (answers[key] === 'Other') {
+                const qIndex = key.split('_')[1];
+                const customText = document.getElementById(`q${qIndex}-other-text`).value;
+                answers[key] = customText || 'Other (Not Specified)'; 
+            }
+        }
+        
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = currentLang === 'my' ? '<i class="fa-solid fa-spinner fa-spin"></i> ရှာဖွေနေပါသည်...' : '<i class="fa-solid fa-spinner fa-spin"></i> Finding Career...';
+
+        fetch("{{ url_for('assessment.take_assessment') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answers: answers })
+        })
+        .then(response => {
+            if(response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.json();
+            }
+        })
+        .then(data => {
+            if(data && data.redirect_url) {
+                window.location.href = data.redirect_url;
+            }
+        })
+        .catch(err => {
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = currentLang === 'my' ? 'ကျွန်ုပ်၏ သက်မွေးဝမ်းကျောင်းကို ရှာမည် <i class="fa-solid fa-paper-plane ms-2"></i>' : 'Find My Career <i class="fa-solid fa-paper-plane ms-2"></i>';
+            const errorAlert = currentLang === 'my' ? 'အဖြေများပေးပို့ရာတွင် အမှားအယွင်းဖြစ်နေပါသည်။' : 'Error submitting assessment. Please try again.';
+            alert(errorAlert);
+        });
+    });
+});
+</script>
+{% endblock %}

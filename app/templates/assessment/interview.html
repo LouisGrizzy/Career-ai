@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- ကတ်များ ပိုကျယ်သွားစေရန် Style ကို ဤနေရာတွင် တစ်ခါတည်း ချိန်ညှိထားပါသည် -->
+ <div class="container py-4" style="padding-top: 100px;">
+    <!-- အဲ့ဒီအထဲမှာ ရှိပြီးသား Flashcards ကုဒ်တွေ အတိုင်းထားပါ -->
+</div>
+<style>
+    .flashcard-container {
+        height: 350px !important; /* မူလ 280px ထက် ပိုရှည်စေရန် 350px သို့ ပြောင်းထားပါသည် */
+    }
+</style>
+
+<div class="bg-page py-5">
+    <!-- မျက်နှာပြင်အပြည့်ဖြစ်စေရန် container-fluid ကို သုံးထားပါသည် -->
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <!-- နေရာအပြည့်ယူရန် col-12 သို့ ပြောင်းထားပါသည် -->
+            <div class="col-12">
+                
+                <h2 class="text-center mb-4 text-light">
+                    {% if current_lang == 'my' %}အင်တာဗျူး လေ့လာရန် (Interview Flashcards){% else %}Interview Flashcards{% endif %}
+                </h2>
+
+                <!-- Step 1: Start Intro -->
+                <div id="intro-container" class="glass-card shadow-lg rounded-4 p-5 mb-4 text-center text-light mx-auto" style="max-width: 800px; background-color: rgba(var(--bs-body-bg-rgb), 0.25) !important; backdrop-filter: blur(6px); border: 1px solid rgba(128, 128, 128, 0.2);">
+                    {% if current_lang == 'my' %}
+                        <h4 class="mb-3 text-primary">အင်တာဗျူး မေးခွန်းများကို လေ့လာရန် အဆင်သင့်ဖြစ်ပြီလား?</h4>
+                        <p class="text-light mb-4">သင့်အတွက် အသင့်တော်ဆုံး မေးခွန်းများနှင့် အကြံပြုထားသော အဖြေများကို AI မှ ထုတ်ပေးသွားမည် ဖြစ်ပါသည်။ ကတ်များကို လှန်၍ လေ့လာမှတ်သားပါ။</p>
+                        <button id="start-btn" class="btn btn-primary btn-lg px-5 rounded-pill">စတင်လေ့လာမည်</button>
+                    {% else %}
+                        <h4 class="mb-3 text-primary">Ready to review your Interview Questions?</h4>
+                        <p class="text-light mb-4">AI will generate personalized questions and suggestive answers. Flip the cards to learn and prepare.</p>
+                        <button id="start-btn" class="btn btn-primary btn-lg px-5 rounded-pill">Start Review</button>
+                    {% endif %}
+                </div>
+
+                <!-- Loading Indicator -->
+                <div id="loading-container" class="text-center my-5" style="display: none;">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+                    <h4 class="mt-3 text-light" id="loading-text">
+                        {% if current_lang == 'my' %}AI မှ မေးခွန်းများ ပြင်ဆင်နေပါသည်...{% else %}AI is generating flashcards...{% endif %}
+                    </h4>
+                </div>
+
+                <!-- Step 2: Flashcards Container -->
+                <div id="flashcards-wrapper" style="display: none;">
+                    <div class="row g-4" id="flashcards-container">
+                        <!-- Javascript မှ Flashcard များ ဤနေရာတွင် ဝင်လာမည် -->
+                    </div>
+                    
+                    <!-- Finish Review Button -->
+                    <div class="row mt-5">
+                        <div class="col-12 text-center">
+                            <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg px-5 shadow-sm rounded-pill">
+                                <i class="fa-solid fa-check-circle me-2"></i> {% if current_lang == 'my' %}လေ့လာမှု အဆုံးသတ်မည်{% else %}Finish Review{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // JS ထဲတွင် ဘာသာစကားအလိုက် ခေါင်းစဉ်ပြောင်းရန် Variable သတ်မှတ်ခြင်း
+    const suggestiveAnswersTitle = "{% if current_lang == 'my' %}အကြံပြုထားသော အဖြေများ:{% else %}Suggestive Answers:{% endif %}";
+    const clickToSeeText = "{% if current_lang == 'my' %}အဖြေကြည့်ရန် နှိပ်ပါ{% else %}Click to see answer{% endif %}";
+
+    // Start နှိပ်သောအခါ API မှ မေးခွန်းများ လှမ်းတောင်းခြင်း
+    document.getElementById('start-btn').addEventListener('click', async () => {
+        document.getElementById('intro-container').style.display = 'none';
+        document.getElementById('loading-container').style.display = 'block';
+
+        try {
+            const response = await fetch("{{ url_for('assessment.generate_interview_questions') }}", {
+                method: "POST"
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                const container = document.getElementById('flashcards-container');
+                container.innerHTML = '';
+                
+                // ရလာသော မေးခွန်းများကို Flashcard အဖြစ် ပြောင်းလဲခြင်း
+                data.questions.forEach((qObj) => {
+                    let answersHtml = '';
+                    
+                    // Backend မှ options (သို့) suggestive_answers ကို ယူခြင်း
+                    let answersList = qObj.suggestive_answers || qObj.options || [qObj.answer];
+                    
+                    if (Array.isArray(answersList)) {
+                        answersList.forEach(ans => {
+                            if(ans && ans.toLowerCase() !== "other") {
+                                answersHtml += `<li class="mb-2">${ans}</li>`;
+                            }
+                        });
+                    } else {
+                        answersHtml = `<li class="mb-2">${answersList}</li>`;
+                    }
+
+                    // ကတ်တစ်ခုချင်းစီ၏ HTML ဖွဲ့စည်းပုံ
+                    container.innerHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="flashcard-container shadow-sm" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard">
+                                    <!-- အရှေ့ဘက် (မေးခွန်း) -->
+                                    <div class="flashcard-front d-flex flex-column justify-content-center align-items-center text-center">
+                                        <i class="fa-solid fa-circle-question fa-2x text-primary mb-3"></i>
+                                        <h6 class="fw-bold mb-3 text-light lh-base">${qObj.question}</h6>
+                                        <small class="text-muted mt-auto"><i class="fa-solid fa-hand-pointer me-1"></i> ${clickToSeeText}</small>
+                                    </div>
+                                    <!-- အနောက်ဘက် (အကြံပြုထားသော အဖြေ) -->
+                                    <div class="flashcard-back d-flex flex-column justify-content-start text-start">
+                                        <h6 class="fw-bold text-success mb-3"><i class="fa-solid fa-lightbulb me-2"></i>${suggestiveAnswersTitle}</h6>
+                                        <ul class="mb-0 fs-6 text-light ps-3" style="line-height: 1.6;">
+                                            ${answersHtml}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('loading-container').style.display = 'none';
+                document.getElementById('flashcards-wrapper').style.display = 'block';
+            } else {
+                alert(data.message);
+                location.reload();
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Network Error.");
+            location.reload();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,186 @@
+/* Base variables for light/dark mode */
+:root, [data-bs-theme="light"] {
+    --bg-primary: #f8f9fa;
+    --text-primary: #212529;
+    --card-bg: #ffffff;
+    --primary-accent: #4f46e5;
+    --primary-hover: #4338ca;
+}
+
+[data-bs-theme="dark"] {
+    --bg-primary: #121212;
+    --text-primary: #e0e0e0;
+    --card-bg: #1e1e1e;
+    --primary-accent: #6366f1;
+    --primary-hover: #4f46e5;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.glass-card {
+    background-color: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+}
+
+.btn-primary-custom {
+    background-color: var(--primary-accent);
+    border-color: var(--primary-accent);
+    color: white;
+    font-weight: 500;
+    padding: 0.5rem 1.5rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary-custom:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.hero-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+/* Tag Input Styles */
+.tag-input-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    align-items: center;
+}
+.tag-input {
+    flex-grow: 1;
+    min-width: 150px;
+    outline: none !important;
+    background: transparent;
+    color: var(--text-primary);
+}
+.tag-badge {
+    background-color: rgba(79, 70, 229, 0.1);
+    color: var(--primary-accent);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(79, 70, 229, 0.2);
+}
+.tag-badge i {
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+.tag-badge i:hover {
+    color: red;
+}
+/* --- Perfect Plinth Match & Background Fixes --- */
+
+/* 1. Global Background (Navbar ကွက်လပ်ကို ဖျောက်ရန်) */
+.bg-page {
+    position: relative;
+}
+
+.bg-page::before {
+    content: "";
+    position: fixed; /* Screen တစ်ခုလုံးကို အသေကပ်ထားမည် (ကွက်လပ်မကျန်တော့ပါ) */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+/* 2. Home Page Specific (ပုံပြတ်ထွက်ခြင်းကို ဖြေရှင်းရန်) */
+.bg-home::before {
+    background-image: url('../images/home.png');
+    background-size: 45%; /* ပုံကို Screen ရဲ့ ၄၅% သာထားမည် (အကြီးကြီး ဆွဲမဆန့်တော့ပါ) */
+    background-position: right 5% center; /* ညာဘက်ကို ကပ်ထားမည် */
+    opacity: 0.9;
+}
+
+/* Dark mode တွင် ပုံအရောင်ကို သက်တောင့်သက်သာဖြစ်အောင် လျှော့မည် */
+[data-bs-theme="dark"] .bg-home::before {
+    opacity: 0.15;
+}
+
+/* 3. Auth, Profile, Assessment Backgrounds (ပုံမှန်အတိုင်း ပြန်ပေါ်ရန်) */
+.bg-auth::before { background-image: url('../images/auth_bg.png'); background-size: cover; background-position: center; opacity: 0.15; }
+.bg-profile::before { background-image: url('../images/profile_bg.png'); background-size: cover; background-position: center; opacity: 0.15; }
+.bg-assessment::before { background-image: url('../images/assessment_bg.png'); background-size: cover; background-position: center; opacity: 0.15; }
+
+[data-bs-theme="dark"] .bg-auth::before,
+[data-bs-theme="dark"] .bg-profile::before,
+[data-bs-theme="dark"] .bg-assessment::before {
+    opacity: 0.05; /* Dark mode အတွက် အနည်းငယ် မှိန်ပေးထားမည် */
+}
+
+/* Home Page Content နေရာချထားမှု */
+.hero-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    margin-top: -20px; /* စာတွေကို အပေါ် နည်းနည်းပြန်ဆွဲတင်ရန် */
+}
+/* --- Flashcard Styles for Interview Section --- */
+.flashcard-container {
+    perspective: 1000px;
+    cursor: pointer;
+    height: 280px; /* ကတ်၏ အမြင့်ကို လိုအပ်သလို ချိန်ညှိနိုင်ပါသည် */
+}
+
+.flashcard {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+/* ကတ်ကို နှိပ်လိုက်သောအခါ လှန်သွားစေရန် */
+.flashcard-container.flipped .flashcard {
+    transform: rotateY(180deg);
+}
+
+.flashcard-front, .flashcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 1rem;
+    
+    /* Glass-morphism Effect (Profile စာမျက်နှာနှင့် အရောင်တူစေရန်) */
+    background-color: rgba(var(--bs-body-bg-rgb), 0.25) !important; 
+    backdrop-filter: blur(6px); 
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    
+    padding: 1.5rem;
+    overflow-y: auto; /* စာများလျှင် Scroll လုပ်နိုင်ရန် */
+}
+
+/* အနောက်ဘက် (အဖြေ) အခြမ်းကို ကြိုတင်လှည့်ထားရန် */
+.flashcard-back {
+    transform: rotateY(180deg);
+}
+
+/* Scrollbar အလှဆင်ရန် (ရွေးချယ်နိုင်သည်) */
+.flashcard-front::-webkit-scrollbar, .flashcard-back::-webkit-scrollbar {
+    width: 4px;
+}
+.flashcard-front::-webkit-scrollbar-thumb, .flashcard-back::-webkit-scrollbar-thumb {
+    background-color: rgba(128, 128, 128, 0.4);
+    border-radius: 4px;
+}

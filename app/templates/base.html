@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerAI</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-dark text-white m-0 p-0" {% if current_lang == 'my' %}style="font-family: 'Pyidaungsu', 'Myanmar Text', 'Myanmar3', sans-serif;"{% endif %}>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top w-100 z-3" style="background: rgba(15, 23, 42, 0.75) !important; backdrop-filter: blur(0.5px); -webkit-backdrop-filter: blur(0.5px); border-bottom: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-white d-flex align-items-center" href="{{ url_for('main.index') }}">
+                <!-- bg-white နှင့် p-1 ကို ဖြုတ်လိုက်ပြီး သပ်သပ်ရပ်ရပ်ဖြစ်စေရန် CSS ချိန်ညှိထားသည် -->
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CareerAI Logo" style="height: 42px; width: auto; object-fit: contain; mix-blend-mode: screen;" class="me-2">
+                CareerAI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('main.index') }}">{{ t.nav.home }}</a>
+                    </li>
+                    
+                    <li class="nav-item dropdown me-3">
+                        <a class="nav-link dropdown-toggle text-white" href="#" id="langDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-globe me-1"></i> {% if current_lang == 'en' %}English{% else %}မြန်မာ{% endif %}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='en') }}">English</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='my') }}">မြန်မာ</a></li>
+                        </ul>
+                    </li>
+
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{{ url_for('dashboard.profile') }}">
+                                <i class="fa-solid fa-file-lines me-1"></i> 
+                                {% if current_lang == 'my' %}ကိုယ်ရေးရာဇဝင်{% else %}My Resume{% endif %}
+                            </a>
+                        </li>
+
+                        <!-- User Profile Dropdown -->
+                        <li class="nav-item dropdown ms-lg-3" id="userDropdownContainer">
+                            <a class="nav-link dropdown-toggle text-white fs-4 d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                                <i class="fa-solid fa-circle-user"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow p-3 rounded-4" aria-labelledby="userDropdown" style="min-width: 250px; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.15);">
+                                
+                                <li>
+                                    <button type="button" class="dropdown-item py-2 rounded-2 d-flex align-items-center justify-content-between text-white" id="toggleProfileInfo">
+                                        <span><i class="fa-solid fa-user me-2 text-primary"></i> {% if current_lang == 'my' %}ပရိုဖိုင်{% else %}My Profile{% endif %}</span>
+                                        <i class="fa-solid fa-chevron-down small" id="profileChevron"></i>
+                                    </button>
+                                </li>
+
+                                <li>
+                                    <div class="collapse mt-2" id="profileInfoBox">
+                                        <div class="p-3 rounded-3 text-white" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.15);">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fa-solid fa-user-circle text-primary fa-lg me-2"></i>
+                                                <span class="fw-bold text-truncate" style="max-width: 150px;">{{ current_user.name }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center text-muted small">
+                                                <i class="fa-solid fa-envelope text-info me-2"></i>
+                                                <span class="text-truncate" style="max-width: 150px;">{{ current_user.email }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li><hr class="dropdown-divider border-secondary my-2"></li>
+                                
+                                <li>
+                                    <a class="dropdown-item text-danger py-2 rounded-2 d-flex align-items-center" href="{{ url_for('auth.logout') }}">
+                                        <i class="fa-solid fa-right-from-bracket me-2"></i> {{ t.nav.logout }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{{ url_for('auth.login') }}">{{ t.auth.btn_login }}</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary-custom" href="{{ url_for('auth.register') }}">{{ t.auth.btn_register }}</a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="w-100 m-0 p-0">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Updated JavaScript for perfectly toggling the profile box -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('toggleProfileInfo');
+            const profileBox = document.getElementById('profileInfoBox');
+            const chevron = document.getElementById('profileChevron');
+
+            if (toggleBtn && profileBox) {
+                // Initialize Bootstrap Collapse without auto-toggling it
+                const bsCollapse = new bootstrap.Collapse(profileBox, { toggle: false });
+
+                toggleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation(); // Keep the main dropdown menu open
+                    bsCollapse.toggle(); // This will correctly open and close the box
+                });
+
+                // When the box finishes opening, point the arrow up
+                profileBox.addEventListener('show.bs.collapse', function () {
+                    chevron.classList.remove('fa-chevron-down');
+                    chevron.classList.add('fa-chevron-up');
+                });
+
+                // When the box finishes closing, point the arrow down
+                profileBox.addEventListener('hide.bs.collapse', function () {
+                    chevron.classList.remove('fa-chevron-up');
+                    chevron.classList.add('fa-chevron-down');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

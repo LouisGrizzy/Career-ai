@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-page py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-wand-magic-sparkles fa-3x text-primary mb-2"></i>
+                    <h2 class="fw-bold">{% if current_lang == 'en' %}Your AI Career Recommendation{% else %}သင်၏ AI အသက်မွေးဝမ်းကျောင်း အကြံပြုချက်{% endif %}</h2>
+                    <p class="text-muted">{% if current_lang == 'en' %}Personalized career insights based on your profile and assessment answers.{% else %}သင်၏ ကိုယ်ရေးအချက်အလက်နှင့် မေးခွန်းအဖြေများအပေါ် မူတည်ပြီး အထူးဖန်တီးပေးထားသော အကြံပြုချက်များ။{% endif %}</p>
+                </div>
+
+                <!-- AI မှ ထွက်လာသော HTML Report ကို ဖော်ပြမည့်နေရာ -->
+                <div class="glass-card shadow-sm p-4 p-md-5 mb-4">
+                    <div class="ai-report-content">
+                        {{ ai_result | safe }}
+                    </div>
+                </div>
+
+                <div class="text-center d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('assessment.take_assessment') }}" class="btn btn-outline-primary">
+                        <i class="fa-solid fa-redo me-2"></i> {% if current_lang == 'en' %}Retake Assessment{% else %}မေးခွန်းများကို ပြန်လည်ဖြေဆိုမည်{% endif %}
+                    </a>
+                    <a href="{{ url_for('dashboard.profile') }}" class="btn btn-primary-custom">
+                        <i class="fa-solid fa-user me-2"></i> {% if current_lang == 'en' %}Back to Profile{% else %}ကိုယ်ရေးအချက်အလက်သို့ ပြန်သွားမည်{% endif %}
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ai-report-content h3 {
+        color: var(--bs-primary);
+        font-weight: bold;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid rgba(var(--bs-primary-rgb), 0.2);
+        padding-bottom: 0.5rem;
+    }
+    .ai-report-content p {
+        line-height: 1.7;
+        margin-bottom: 1rem;
+        font-size: 1.05rem;
+    }
+    .ai-report-content ul {
+        margin-bottom: 1.2rem;
+        padding-left: 1.5rem;
+    }
+    .ai-report-content li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+</style>
+{% endblock %}
